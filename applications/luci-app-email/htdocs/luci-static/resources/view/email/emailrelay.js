@@ -1,0 +1,192 @@
+'use strict';
+'require view';
+'require form';
+
+return view.extend({
+	render: function() {
+		var m, s, o;
+
+		m = new form.Map('emailrelay', 'E-MailRelay',
+			_('E-MailRelay Server Configuration.'));
+
+		s = m.section(form.GridSection, "emailrelay", _("Instance config"))
+		s.anonymous = false;
+		s.addremove = true;
+		s.nodescriptions = true;
+
+
+		o = s.tab("smtp_server", _("SMTP Server"));
+		o = s.tab("smtp_client", _("SMTP Client"));
+		o = s.tab("pop_server", _("POP3"));
+		o = s.tab("advanced", _("Advanced Settings"));
+
+		o = s.taboption("smtp_server", form.Flag, "enabled", _("Enabled"));
+		o.rmempty = false;
+
+		o = s.taboption("smtp_server", form.ListValue, "mode", _("Mode"),
+			_("Mode: --as-server or --as-proxy. The cmdline means append extra_cmdline"));
+		o.value("server", _("server"));
+		o.value("proxy", _("proxy"));
+		o.value("cmdline", _("cmdline"));
+		o.default = "server";
+		o.rmempty = false;
+
+		o = s.taboption("smtp_server", form.Value, "port", _("Port"),
+			_("SMTP Port to listen incoming emails"));
+		o.datatype = "port"
+		o.default = 25
+
+		o = s.taboption("smtp_server", form.Flag, "remote_clients", _('Allow remote clients'),
+			_("By default only local connections allowed. Check your firewall to avoid spam. See --remote-clients"))
+		o.modalonly = true;
+		o.default = '0'
+
+		o = s.taboption("smtp_server", form.Flag, "anonymous", _('Anonymous'),
+			_("Disables the server's SMTP VRFY command"))
+		o.modalonly = true;
+		o.default = '0'
+
+		o = s.taboption("smtp_server", form.Value, "domain", _("Domain"),
+			_("Specifies the network name that is used in SMTP EHLO. The default is derived from a DNS lookup of the local hostname"));
+		o.optional = true;
+		o.rmempty = false;
+
+		o = s.taboption("smtp_server", form.Value, "server_auth", _("Auth file"),
+			_("Server/proxy authorization file. See --server-auth and /etc/emailrelay.auth"));
+		o.datatype = "file";
+		o.optional = true;
+		o.rmempty = true;
+		o.modalonly = true;
+
+		o = s.taboption("smtp_server", form.Flag, "server_tls", _("Use TLS for server/proxy"),
+			_("Use TLS encryption for SMTP"));
+		o.default = '0'
+		o.optional = true;
+		o.rmempty = true;
+		o.modalonly = true;
+
+		o = s.taboption("smtp_server", form.Value, "server_tls_key", _("TLS private key"),
+			_("Path to TLS private key. E.g. /etc/letsencrypt/live/example.com/privkey.pem"));
+		o.datatype = "file";
+		o.optional = true;
+		o.rmempty = true;
+		o.modalonly = true;
+		o.depends("server_tls", "1");
+
+		o = s.taboption("smtp_server", form.Value, "server_tls_certificate", _("TLS certificate"),
+			_("Path to TLS cert. E.g. /etc/letsencrypt/live/example.com/fullchain.pem"));
+		o.datatype = "file";
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+		o.depends("server_tls", "1");
+
+		o = s.taboption("smtp_server", form.Value, "server_tls_verify", _("CA certificate"),
+			_("Enables verification of remote SMTP and POP clients' certificates against any of the trusted " +
+				"CA certificates in the specified file or directory. In many use cases this should be a file containing " +
+				"just your self-signed root certificate. E.g. /etc/ssl/certs/ca-certificates.crt"));
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+		o.depends("server_tls", "1");
+
+
+		o = s.taboption("smtp_client", form.Value, "smarthost", _("Smarthost"),
+			_("The SMTP to forward emails. The option for –-as-proxy host:port"));
+		o.optional = false;
+		o.rmempty = false;
+		o.depends("mode", "proxy");
+
+		o = s.taboption("smtp_client", form.Value, "client_auth", _("Client authorization file"),
+			_("For proxy mode. See –client-auth and /etc/emailrelay.auth"));
+		o.datatype = "file";
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+		o.depends("mode", "proxy");
+
+		o = s.taboption("smtp_client", form.Flag, "client_tls", _("Enable TLS for clients"),
+			_("Use TLS encryption for SMTP proxy client"));
+		o.default = '0'
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+		o.depends("mode", "proxy");
+
+		o = s.taboption("smtp_client", form.Value, "client_tls_key", _("TLS private key"),
+			_("Path to TLS private key PEM file"));
+		o.datatype = "file";
+		o.optional = true;
+		o.rmempty = true;
+		o.modalonly = true;
+		o.depends("client_tls", "1");
+
+		o = s.taboption("smtp_client", form.Value, "client_tls_certificate", _("TLS certificate"),
+			_("Path to TLS cert PEM file"));
+		o.datatype = "file";
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+		o.depends("client_tls", "1");
+
+		o = s.taboption("smtp_client", form.Value, "client_tls_verify", _("CA certificate"),
+			_("Enables verification of the remote SMTP server's certificate against any of the trusted CA certificates in the specified file or directory. E.g. /etc/ssl/certs/ca-certificates.crt"));
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+		o.depends("client_tls", "1");
+
+
+		o = s.taboption("pop_server", form.Flag, "pop", _("Enable POP3"),
+			_("The POP3 used to fetch a mail"));
+		o.default = '0'
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+		o.depends("mode", "server");
+
+		o = s.taboption("pop_server", form.Value, "pop_auth", _("POP Auth file"),
+			_("Specifies the directory used for holding mail messages that have been received but not yet forwarded. See --spool-dir"));
+		o.datatype = "file";
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+		o.depends("pop", "1");
+
+		o = s.taboption("pop_server", form.Flag, "pop_by_name", _("POP by name"),
+			_("Modifies the spool directory used by the POP server to be a sub-directory with the same name as the POP authentication user-id"));
+		o.default = '0'
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+		o.depends("pop", "1");
+
+
+		o = s.taboption("advanced", form.Value, "spool_dir", _("Mail storage directory"),
+			_("Specifies the directory used for holding mail messages that have been received but not yet forwarded. See --spool-dir"));
+		o.datatype = "directory";
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+
+		o = s.taboption("advanced", form.Value, "address_verifier", _("Address verifier"),
+			_("Runs the specified external program to verify a message recipient's e-mail address. See --address-verifier"));
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+
+		o = s.taboption("advanced", form.Value, "filter", _("Filter"),
+				_("Runs the specified external filter program whenever a mail message is stored. E.g. '/usr/bin/spamassassin -e'"));
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+
+		o = s.taboption("advanced", form.Value, "extra_cmdline", _("Extra command line options"),
+			_("Specify all arguments that should be passed to emailrelay here see http://emailrelay.sourceforge.net/#reference_md_Reference for command line reference"));
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+
+		return m.render();
+	},
+});
