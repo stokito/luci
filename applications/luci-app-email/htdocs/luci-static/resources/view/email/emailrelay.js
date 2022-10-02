@@ -58,6 +58,15 @@ return view.extend({
 		o.rmempty = true;
 		o.modalonly = true;
 
+		o = s.taboption("smtp_server", form.Value, "dnsbl", _("DNSBL"),
+			_("Comma separated config of DNS Block List. Starts with the transport DNS server:port, a timeout, threshold and servers.\n" +
+				"See --dnsbl and Connection blocking in reference"));
+		o.datatype = "string";
+		o.optional = true;
+		o.rmempty = true;
+		o.modalonly = true;
+		o.placeholder = "127.0.0.1:53,500,1,dbl.spamhaus.org,bl.0spam.org";
+
 		o = s.taboption("smtp_server", form.Flag, "server_tls", _("Use TLS for server/proxy"),
 			_("Use TLS encryption for SMTP"));
 		o.default = '0'
