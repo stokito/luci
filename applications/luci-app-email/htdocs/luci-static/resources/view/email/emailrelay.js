@@ -196,6 +196,23 @@ return view.extend({
 		o.rmempty = false;
 		o.modalonly = true;
 
+		s = m.section(form.GridSection, "mailbox", _("Mailboxes"))
+		s.anonymous = true;
+		s.addremove = true;
+		s.nodescriptions = false;
+
+		o = s.tab("mailbox", _("Credentials"));
+
+		o = s.taboption("mailbox", form.Value, "login", _("Login"));
+		o.optional = false;
+		o.rmempty = false;
+
+		o = s.taboption("mailbox", form.Value, "pass", _("Password"));
+		o.optional = false;
+		o.rmempty = false;
+		o.modalonly = true;
+		o.password = true;
+
 		return m.render();
 	},
 });
