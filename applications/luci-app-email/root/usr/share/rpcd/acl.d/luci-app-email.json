@@ -11,6 +11,17 @@
 			]
 		},
 		"write": {
+			"file": {
+				"/var/spool/emailrelay/": [
+					"list", "read", "write"
+				],
+				"/var/spool/emailrelay/*": [
+					"list", "read", "write"
+				],
+				"/etc/emailrelay.auth": [
+					"read", "write"
+				]
+			},
 			"ubus": {
 				"uci": [
 					"set", "commit"
