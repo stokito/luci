@@ -1,9 +1,9 @@
 # See /LICENSE for more information.
-# This is free software, licensed under the GNU General Public License v2.
-
+# This is free software, licensed under the Apache License, Version 2.0 .
+#
 include $(TOPDIR)/rules.mk
 
-LUCI_TITLE:=LuCI app for email server configuration
+LUCI_TITLE:=LuCI app for email server configuration (EmailRelay)
 LUCI_DEPENDS:=+luci-base +emailrelay
 
 include ../../luci.mk
