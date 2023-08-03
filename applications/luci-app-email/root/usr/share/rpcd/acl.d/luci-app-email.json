@@ -1,0 +1,24 @@
+{
+	"luci-app-email": {
+		"read": {
+			"ubus": {
+				"uci": [
+					"get"
+				]
+			},
+			"uci": [
+				"emailrelay"
+			]
+		},
+		"write": {
+			"ubus": {
+				"uci": [
+					"set", "commit"
+				]
+			},
+			"uci": [
+				"emailrelay"
+			]
+		}
+	}
+}
