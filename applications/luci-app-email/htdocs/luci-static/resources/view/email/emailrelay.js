@@ -1,6 +1,7 @@
 'use strict';
 'require view';
 'require form';
+'require tools.widgets as widgets';
 
 return view.extend({
 	render: function () {
@@ -33,6 +34,7 @@ return view.extend({
 		);
 		o.value('server', _('Server: receive incoming mail'));
 		o.value('proxy', _('Proxy: submission outgoing mail, store and forward to smarthost SMTP server'));
+		o.value('client', _('Client: forward mail'));
 		o.value('cmdline', _('Manual command line options (deprecated)'));
 		o.default = 'server';
 		o.rmempty = false;
@@ -99,6 +101,12 @@ return view.extend({
 		o.rmempty = true;
 		o.modalonly = true;
 
+		o = s.taboption('smtp_server', form.Flag, 'server_tls_required', _('Require TLS'), '');
+		o.default = '0';
+		o.rmempty = false;
+		o.modalonly = true;
+		o.depends('server_tls', '1');
+
 		o = s.taboption('smtp_server', form.FileUpload, 'server_tls_key', _('TLS private key'),
 			_('Path to TLS private key.') + '<br />' +
 			_('E.g. ') + '<code>/etc/ssl/acme/example.com.key</code>'
@@ -145,6 +153,21 @@ return view.extend({
 		o.rmempty = false;
 		o.modalonly = true;
 
+		o = s.taboption('smtp_server', form.Value, 'delivery_dir', _('Delivery directory'),	'');
+		o.datatype = 'directory';
+		o.default = '/var/spool/emailrelay/in';
+		o.optional = true;
+		o.rmempty = false;
+		o.modalonly = true;
+
+		o = s.taboption('smtp_server', widgets.DeviceSelect, 'smtp_server_interface', _('Interface'), '');
+		o.multiple = true;
+		o.nocreate = true;
+		o.noaliases = true;
+		o.modalonly = true;
+		o.rmempty = true;
+		o.optional = true;
+
 
 		o = s.taboption('smtp_client', form.Value, 'smarthost', _('Smarthost'),
 			_('The SMTP server to forward emails')
@@ -152,6 +175,7 @@ return view.extend({
 		o.datatype = 'host';
 		o.optional = false;
 		o.rmempty = false;
+		o.depends('mode', 'client');
 		o.depends('mode', 'proxy');
 
 		o = s.taboption('smtp_client', form.FileUpload, 'client_auth', _('Client authorization file'),
@@ -165,6 +189,7 @@ return view.extend({
 		o.optional = true;
 		o.rmempty = false;
 		o.modalonly = true;
+		o.depends('mode', 'client');
 		o.depends('mode', 'proxy');
 
 		o = s.taboption('smtp_client', form.Flag, 'client_tls', _('Enable SMTP client TLS'),
@@ -176,7 +201,14 @@ return view.extend({
 		o.optional = true;
 		o.rmempty = false;
 		o.modalonly = true;
+		o.depends('mode', 'client');
 		o.depends('mode', 'proxy');
+
+		o = s.taboption('smtp_client', form.Flag, 'client_tls_required', _('Require TLS'), '');
+		o.default = '1';
+		o.rmempty = false;
+		o.modalonly = true;
+		o.depends('client_tls', '1');
 
 		o = s.taboption('smtp_client', form.FileUpload, 'client_tls_key', _('TLS private key'),
 			_('Path to TLS private key.')
@@ -210,6 +242,16 @@ return view.extend({
 		o.modalonly = true;
 		o.depends('client_tls', '1');
 
+		o = s.taboption('smtp_client', widgets.DeviceSelect, 'smtp_client_interface', _('Interface'), '');
+		o.multiple = false;
+		o.nocreate = true;
+		o.noaliases = true;
+		o.modalonly = true;
+		o.rmempty = true;
+		o.optional = true;
+		o.depends('mode', 'client');
+		o.depends('mode', 'proxy');
+
 
 		o = s.taboption('pop_server', form.Flag, 'pop', _('Enable POP3'),
 			_('The POP3 used to fetch a mail.') + '<br />' +
@@ -221,6 +263,13 @@ return view.extend({
 		o.rmempty = false;
 		o.modalonly = true;
 		o.depends('mode', 'server');
+
+		o = s.taboption('pop_server', form.Value, 'pop_port', _('POP Port'),
+			_('E.g. ') + _('<em>110</em> or <em>995</em> (TLS only)')
+		);
+		o.datatype = 'port';
+		o.default = '110';
+		o.depends('pop', '1');
 
 		o = s.taboption('pop_server', form.FileUpload, 'pop_auth', _('POP Auth file'),
 			_('A file containing POP accounts and their credentials.')
@@ -243,18 +292,24 @@ return view.extend({
 		o.modalonly = true;
 		o.depends('pop', '1');
 
+		o = s.taboption('pop_server', widgets.DeviceSelect, 'pop_server_interface', _('Interface'), '');
+		o.multiple = true;
+		o.nocreate = true;
+		o.noaliases = true;
+		o.modalonly = true;
+		o.rmempty = true;
+		o.optional = true;
+		o.depends('pop', '1');
 
-		o = s.taboption('advanced', form.Value, 'dnsbl', _('DNSBL'),
+
+		o = s.taboption('advanced', form.DynamicList, 'dnsbl', _('DNSBL'),
 			_('<a %s>DNS Block List (DNSBL)</a> used to block connections from known spammers.')
 				.format('href="https://en.wikipedia.org/wiki/DNSBL" target="_blank" rel="noreferrer"') + '<br />' +
-			_('Starts with the transport DNS server\'s address:port, a timeout in milliseconds, a rejection threshold and list of DNSBL servers.') + '<br />' +
-			_('E.g. ') + '<code>127.0.0.1:53,5000,1,zen.spamhaus.org,bl.mailspike.net</code><br />' +
-			_('If the threshold number of servers deny the incoming connection\'s network address then it\'s dropped.') + '<br />' +
-			_('A threshold of zero is useful for testing and means only to log a result code but allow a connection.') + '<br />' +
+			_('E.g. ') + '<code>zen.spamhaus.org</code>, <code>bl.mailspike.net</code><br />' +
 			_('See <a %s>Connection blocking</a>')
 				.format(docsRefAttrs + '#reference_md_Connection_blocking"')
 		);
-		o.datatype = 'string';
+		o.datatype = "list(host)";
 		o.optional = true;
 		o.rmempty = true;
 		o.modalonly = true;
@@ -264,16 +319,17 @@ return view.extend({
 			_('See <a %s>Address verification</a>')
 				.format(docsRefAttrs + '#reference_md_Address_verification"')
 		);
-		// o.default = "allow:/etc/emailrelay.auth";
+		o.default = "allow:/etc/emailrelay.auth";
 		o.optional = true;
 		o.rmempty = false;
 		o.modalonly = true;
 
-		o = s.taboption('advanced', form.Value, 'filter', _('Filter'),
+		o = s.taboption('advanced', form.DynamicList, 'filter', _('Filter'),
 			_('Runs the specified external filter program whenever a mail message is stored.') + '<br />' +
 			_('See <a %s>--filter</a>')
 				.format(docsRefAttrs + '#__filter"')
 		);
+		o.datatype = "list(string)";
 		o.optional = true;
 		o.rmempty = false;
 		o.modalonly = true;
