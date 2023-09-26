@@ -1,0 +1,12 @@
+{
+	"admin/services/kadnode": {
+		"title": "KadNode",
+		"action": {
+			"type": "view",
+			"path": "kadnode/kadnode"
+		},
+		"depends": {
+			"acl": [ "luci-app-kadnode" ]
+		}
+	}
+}

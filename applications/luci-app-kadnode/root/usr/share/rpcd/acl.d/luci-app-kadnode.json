@@ -1,0 +1,15 @@
+{
+	"luci-app-kadnode": {
+		"description": "Grant access to KadNode",
+		"read": {
+			"uci": [
+				"kadnode"
+			]
+		},
+		"write": {
+			"uci": [
+				"kadnode"
+			]
+		}
+	}
+}
