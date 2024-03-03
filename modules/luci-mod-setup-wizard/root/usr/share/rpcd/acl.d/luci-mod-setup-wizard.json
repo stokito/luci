@@ -1,8 +1,8 @@
 {
-  "luci-mod-quick-setup": {
-    "description": "Grant access to quick setup",
+  "luci-mod-setup-wizard": {
+    "description": "Grant access to Setup Wizard",
     "read": {
-      "uci": [ "network", "wireless"]
+      "uci": [ "luci", "system", "network", "wireless" ]
     },
     "write": {
       "ubus": {

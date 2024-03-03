@@ -26,7 +26,7 @@ let formData = {
 	wifi: {
 		section_id_2: null,
 		section_id_5: null,
-		enable: null,
+		enabled: null,
 		ssid: null,
 		pw4: null,
 		Ghz_2: null,
@@ -44,6 +44,9 @@ let callSetPassword = rpc.declare({
 });
 
 return view.extend({
+	_networks: null,
+	_wifiNetworks: null,
+	_wifiDevices: null,
 
 	checkPassword: function(section_id, value) {
 		let strength = document.querySelector('.cbi-value-description'),
@@ -74,13 +77,13 @@ return view.extend({
 	},
 
 	render: function (data) {
-		let networks = data[0];
-		let wifiNetworks = data[1];
-		let wifiDevices = data[2];
+		this._networks = data[0];
+		this._wifiNetworks = data[1];
+		this._wifiDevices = data[2];
 
 		let m, s, o;
 
-		m = new form.JSONMap(formData, _('Quick Setup'));
+		m = new form.JSONMap(formData, _('Setup Wizard'));
 
 		s = m.section(form.NamedSection, 'password', 'password', _('Changes the administrator password for accessing the device'));
 
@@ -107,11 +110,11 @@ return view.extend({
 		s.addremove = false;
 
 		let protocols = network.getProtocols();
-		let netWan;
+		let netWan = null;
 
-		for (let i = 0; i < networks.length; i++) {
-			if (networks[i].getName() == 'wan') {
-				netWan = networks[i];
+		for (let i = 0; i < this._networks.length; i++) {
+			if (this._networks[i].getName() == 'wan') {
+				netWan = this._networks[i];
 				formData.wan.section_id = netWan.getName();
 				break;
 			}
@@ -121,7 +124,6 @@ return view.extend({
 		for (let i = 0; i < protocols.length; i++) {
 			o.value(protocols[i].getProtocol(), protocols[i].getI18n());
 		}
-		o.value('pppoe', 'PPPoE');
 		if (netWan) {
 			o.default = netWan.getProtocol(netWan.getName());
 		}
@@ -162,7 +164,7 @@ return view.extend({
 		o.password = true;
 
 		//**************************************
-		s = m.section(form.NamedSection, 'wifi', 'wifi', _('Wifi'));
+		s = m.section(form.NamedSection, 'wifi', 'wifi', _('Wi-Fi'));
 		s.anonymous = true;
 		s.addremove = false;
 
@@ -171,94 +173,76 @@ return view.extend({
 		let wifiDev2 = null;
 		let wifiDev5 = null;
 
-		for (let i = 0; i < wifiDevices.length; i++) {
-			if (uci.get('wireless', wifiDevices[i].getName(), 'band') == '2g') {
-				wifiDev2 = wifiDevices[i];
+		for (let i = 0; i < this._wifiDevices.length; i++) {
+			if (uci.get('wireless', this._wifiDevices[i].getName(), 'band') == '2g') {
+				wifiDev2 = this._wifiDevices[i];
 				break;
 			}
 		}
-		for (let i = 0; i < wifiDevices.length; i++) {
-			if (uci.get('wireless', wifiDevices[i].getName(), 'band') == '5g') {
-				wifiDev5 = wifiDevices[i];
+		for (let i = 0; i < this._wifiDevices.length; i++) {
+			if (uci.get('wireless', this._wifiDevices[i].getName(), 'band') == '5g') {
+				wifiDev5 = this._wifiDevices[i];
 				break;
 			}
 		}
 
-		for (let i = 0; i < wifiNetworks.length; i++) {
-			let wifiNetwork = wifiNetworks[i];
+		for (let i = 0; i < this._wifiNetworks.length; i++) {
+			let wifiNetwork = this._wifiNetworks[i];
 			let device = uci.get('wireless', wifiNetwork.getName(), 'device');
 			let wifiBand = uci.get('wireless', device, 'band');
-
-			if (uci.get('wireless', wifiNetwork.getName(), 'network') == 'lan' && wifiBand == '2g') {
-				formData.wifi.Ghz_2 = true;
-				formData.wifi.section_id_2 = wifiNetwork.getName();
-				wifiNet2 = wifiNetwork;
-				if (!formData.wifi.ssid) {
-					formData.wifi.ssid = uci.get('wireless', wifiNetwork.getName(), 'ssid');
+			let wirelessNetwork = uci.get('wireless', wifiNetwork.getName(), 'network');
+			if (wirelessNetwork == 'lan') {
+				if (wifiBand == '2g') {
+					formData.wifi.Ghz_2 = true;
+					formData.wifi.section_id_2 = wifiNetwork.getName();
+					wifiNet2 = wifiNetwork;
+					if (!formData.wifi.ssid) {
+						formData.wifi.ssid = uci.get('wireless', wifiNetwork.getName(), 'ssid');
+					}
+					if (!formData.wifi.pw4) {
+						formData.wifi.pw4 = uci.get('wireless', formData.wifi.section_id_2, 'key');
+					}
 				}
-				if (!formData.wifi.pw4) {
-					formData.wifi.pw4 = uci.get('wireless', formData.wifi.section_id_2, 'key');
-				}
-			}
-			if (uci.get('wireless', wifiNetwork.getName(), 'network') == 'lan' && wifiBand == '5g') {
-				formData.wifi.Ghz_5 = true;
-				formData.wifi.section_id_5 = wifiNetwork.getName();
-				wifiNet5 = wifiNetwork;
-				if (!formData.wifi.ssid) {
-					formData.wifi.ssid = uci.get('wireless', wifiNetwork.getName(), 'ssid');
-				}
-				if (!formData.wifi.pw4) {
-					formData.wifi.pw4 = uci.get('wireless', formData.wifi.section_id_5, 'key');
+				if (wifiBand == '5g') {
+					formData.wifi.Ghz_5 = true;
+					formData.wifi.section_id_5 = wifiNetwork.getName();
+					wifiNet5 = wifiNetwork;
+					if (!formData.wifi.ssid) {
+						formData.wifi.ssid = uci.get('wireless', wifiNetwork.getName(), 'ssid');
+					}
+					if (!formData.wifi.pw4) {
+						formData.wifi.pw4 = uci.get('wireless', formData.wifi.section_id_5, 'key');
+					}
 				}
 			}
 		}
 		if (formData.wifi.Ghz_2 == null && wifiDev2) {
 			let device = wifiDev2.getName();
 			let wifiNetwork = wifiNet2;
-			let mode = uci.get('wireless', wifiNetwork.getName(), 'mode');
-			let encryption = uci.get('wireless', wifiNetwork.getName(), 'encryption');
-			let key = uci.get('wireless', wifiNetwork.getName(), 'key');
-			let ssid = uci.get('wireless', wifiNetwork.getName(), 'ssid');
+			let wifiNetworkName = wifiNetwork.getName();
 
-			let wifi_id = uci.add('wireless', 'wifi-iface', 'default_radio' + wifiNetworks.length);
-			uci.set('wireless', wifi_id, 'device', device);
-			uci.set('wireless', wifi_id, 'network', 'lan');
-			uci.set('wireless', wifi_id, 'mode', mode);
-			uci.set('wireless', wifi_id, 'encryption', encryption);
-			uci.set('wireless', wifi_id, 'key', key);
-			uci.set('wireless', wifi_id, 'ssid', ssid);
-			// uci.save();
 			formData.wifi.Ghz_2 = true;
-			formData.wifi.section_id_2 = wifi_id;
+			formData.wifi.wifiNetworkDevice2 = device;
+			formData.wifi.wifiNetworkName2 = wifiNetworkName;
 		}
 
 		if (formData.wifi.Ghz_5 == null && wifiDev5) {
 			let device = wifiDev5.getName();
 			let wifiNetwork = wifiNet5;
-			let mode = uci.get('wireless', wifiNetwork.getName(), 'mode');
-			let encryption = uci.get('wireless', wifiNetwork.getName(), 'encryption');
-			let key = uci.get('wireless', wifiNetwork.getName(), 'key');
-			let ssid = uci.get('wireless', wifiNetwork.getName(), 'ssid');
+			let wifiNetworkName = wifiNetwork.getName();
 
-			let wifi_id = uci.add('wireless', 'wifi-iface', 'default_radio' + wifiNetworks.length);
-			uci.set('wireless', wifi_id, 'device', device);
-			uci.set('wireless', wifi_id, 'network', 'lan');
-			uci.set('wireless', wifi_id, 'mode', mode);
-			uci.set('wireless', wifi_id, 'encryption', encryption);
-			uci.set('wireless', wifi_id, 'key', key);
-			uci.set('wireless', wifi_id, 'ssid', ssid);
-			// uci.save();
 			formData.wifi.Ghz_5 = true;
-			formData.wifi.section_id_5 = wifi_id;
+			formData.wifi.wifiNetworkDevice5 = device;
+			formData.wifi.wifiNetworkName5 = wifiNetworkName;
 		}
 
-		o = s.option(form.Flag, 'enable', _('Enable'));
+		o = s.option(form.Flag, 'enabled', _('Enabled'));
 		o.default = true;
 
-		o = s.option(form.Value, 'SSID', _('Name of Wifi network'));
+		o = s.option(form.Value, 'SSID', _('Name of Wi-Fi network'));
 		o.default = formData.wifi.ssid;
 
-		o = s.option(form.Value, 'pw4', _('Wifi password'));
+		o = s.option(form.Value, 'pw4', _('Wi-Fi password'));
 		o.default = formData.wifi.pw4;
 		o.password = true;
 		o.validate = this.checkPassword;
@@ -269,63 +253,106 @@ return view.extend({
 	handleSave: function () {
 		let map = document.querySelector('.cbi-map');
 		return dom.callClassMethod(map, 'save').then(function () {
-			uci.set('network', formData.wan.section_id, 'proto', formData.wan.proto);
-			if (formData.wan.proto == 'dhcp') {
+			this._saveUciNetwork();
+			this._saveUciWifi();
+			this._saveUciPassword();
+
+			uci.set('luci', 'main', 'setup_wizard_done', true);
+			uci.save();
+			// uci.apply();
+			dom.callClassMethod(map, 'render');
+		});
+	},
+
+	_saveUciNetwork: function () {
+		uci.set('network', formData.wan.section_id, 'proto', formData.wan.proto);
+		switch (formData.wan.proto) {
+			case 'dhcp':
 				uci.unset('network', formData.wan.section_id, 'ipaddr');
 				uci.unset('network', formData.wan.section_id, 'netmask');
 				uci.unset('network', formData.wan.section_id, 'gateway');
-			}
-			if (formData.wan.proto == 'static') {
+				return;
+			case 'static':
 				if (formData.wan.ipv6_addr == null) {
 					uci.set('network', formData.wan.section_id, 'ipaddr', formData.wan.ipv4_addr);
 					uci.set('network', formData.wan.section_id, 'netmask', formData.wan.netmask);
 					uci.set('network', formData.wan.section_id, 'gateway', formData.wan.ipv4_gateway);
+					return;
 				} else {
 					uci.set('network', formData.wan.section_id, 'ip6addr', formData.wan.ipv6_addr);
 					uci.set('network', formData.wan.section_id, 'ip6gw', formData.wan.ipv6_gateway);
+					return;
 				}
-			}
-			if (formData.wan.proto == 'PPPoE') {
+			case 'pppoe':
 				uci.set('network', formData.wan.section_id, 'username', formData.wan.username);
 				uci.set('network', formData.wan.section_id, 'password', formData.wan.pw3);
-			}
+				return;
+		}
+	},
 
-			if (formData.wifi.pw4 != null) {
-				uci.set('wireless', formData.wifi.section_id_2, 'key', formData.wifi.pw4);
-				uci.set('wireless', formData.wifi.section_id_5, 'key', formData.wifi.pw4);
+	configWifi: function (wifiNetworkName, device, wifiDisabled) {
+		let mode = uci.get('wireless', wifiNetworkName, 'mode');
+		let encryption = uci.get('wireless', wifiNetworkName, 'encryption');
+		let key = uci.get('wireless', wifiNetworkName, 'key');
+		let ssid = uci.get('wireless', wifiNetworkName, 'ssid');
+
+		let wifi_id = uci.add('wireless', 'wifi-iface', 'default_radio' + this._wifiNetworks.length);
+		uci.set('wireless', wifi_id, 'device', device);
+		uci.set('wireless', wifi_id, 'network', 'lan');
+		uci.set('wireless', wifi_id, 'mode', mode);
+		uci.set('wireless', wifi_id, 'encryption', encryption);
+		uci.set('wireless', wifi_id, 'key', key);
+		uci.set('wireless', wifi_id, 'ssid', ssid);
+		uci.set('wireless', wifi_id, 'ssid', formData.wifi.ssid);
+		uci.set('wireless', wifi_id, 'disabled', wifiDisabled);
+	},
+
+	_saveUciWifi: function () {
+		let wifiDisabled = !formData.wifi.enabled;
+		if (wifiDisabled) {
+			return null;
+		}
+
+		if (formData.wifi.pw4 != null) {
+			uci.set('wireless', formData.wifi.section_id_2, 'key', formData.wifi.pw4);
+			uci.set('wireless', formData.wifi.section_id_5, 'key', formData.wifi.pw4);
+		} else {
+			ui.addNotification(null, E('p', _('The password of wifi is empty!')), 'danger');
+			return null;
+		}
+
+		if (!formData.wifi.ssid) {
+			return null
+		}
+		if (formData.wifi.ssid.includes('OpenWrt')) {
+			ui.addNotification(null, E('p', _('Given SSID is not valid!')), 'danger');
+			return null;
+		}
+		this.configWifi(formData.wifi.wifiNetworkName2, formData.wifi.wifiNetworkDevice2, wifiDisabled);
+		this.configWifi(formData.wifi.wifiNetworkName5, formData.wifi.wifiNetworkDevice5, wifiDisabled);
+		return null;
+	},
+
+	_saveUciPassword: function () {
+		if (formData.password.pw1 == null || formData.password.pw1.length == 0) {
+			return null;
+		}
+
+		if (formData.password.pw1 != formData.password.pw2) {
+			ui.addNotification(null, E('p', _('Given password confirmation did not match, password not changed!')), 'danger');
+			return null;
+		}
+		if (formData.password.pw1 != null) {
+			let success = callSetPassword('root', formData.password.pw1);
+			if (success) {
+				ui.addNotification(null, E('p', _('The system password has been successfully changed.')), 'info');
 			} else {
-				ui.addNotification(null, E('p', _('The password of wifi is empty!')), 'danger');
-				return;
+				ui.addNotification(null, E('p', _('Failed to change the system password.')), 'danger');
 			}
-
-			if (!formData.wifi.ssid.includes('OpenWrt')) {
-				uci.set('wireless', formData.wifi.section_id_2, 'ssid', formData.wifi.ssid);
-				uci.set('wireless', formData.wifi.section_id_5, 'ssid', formData.wifi.ssid);
-			} else {
-				ui.addNotification(null, E('p', _('Given SSID is not valid!')), 'danger');
-				return;
-			}
-
-			let wifiDisabled = !formData.wifi.enable;
-			uci.set('wireless', formData.wifi.section_id_2, 'disabled', wifiDisabled);
-			uci.set('wireless', formData.wifi.section_id_5, 'disabled', wifiDisabled);
-
-			if (formData.password.pw1 != formData.password.pw2) {
-				ui.addNotification(null, E('p', _('Given password confirmation did not match, password not changed!')), 'danger');
-				return;
-			}
-			if (formData.password.pw1 != null) {
-				let success = callSetPassword('root', formData.password.pw1);
-				if (success) {
-					ui.addNotification(null, E('p', _('The system password has been successfully changed.')), 'info');
-				} else {
-					ui.addNotification(null, E('p', _('Failed to change the system password.')), 'danger');
-				}
-				formData.password.pw1 = null;
-				formData.password.pw2 = null;
-			}
-			dom.callClassMethod(map, 'render');
-		});
+			formData.password.pw1 = null;
+			formData.password.pw2 = null;
+		}
+		return null
 	},
 
 	handleReset: null
