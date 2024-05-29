@@ -17,6 +17,8 @@ LUCI_MAINTAINER?=OpenWrt LuCI community
 LUCI_MINIFY_LUA?=1
 LUCI_MINIFY_CSS?=1
 LUCI_MINIFY_JS?=1
+LUCI_PRECOMPRESS_GZIP?=1
+LUCI_PRECOMPRESS_BROTLI?=1
 
 #LUCI_LANG_START
 LUCI_LANG.ar=العربية (Arabic)
@@ -106,7 +108,7 @@ PKG_NAME?=$(LUCI_NAME)
 PKG_RELEASE?=1
 PKG_INSTALL:=$(if $(realpath src/Makefile),1)
 PKG_BUILD_DEPENDS += lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host $(LUCI_BUILD_DEPENDS)
-PKG_CONFIG_DEPENDS += CONFIG_LUCI_SRCDIET CONFIG_LUCI_JSMIN CONFIG_LUCI_CSSTIDY
+PKG_CONFIG_DEPENDS += CONFIG_LUCI_SRCDIET CONFIG_LUCI_JSMIN CONFIG_LUCI_CSSTIDY CONFIG_LUCI_PRECOMPRESS_GZIP CONFIG_LUCI_PRECOMPRESS_BROTLI
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)
 
@@ -211,6 +213,8 @@ define Package/$(PKG_NAME)/install
 	cp -pR $(PKG_BUILD_DIR)/htdocs/* $(1)$(HTDOCS)/
 	$(if $(CONFIG_LUCI_JSMIN),$(call JsMin,$(1)$(HTDOCS)/),true)
 	$(if $(CONFIG_LUCI_CSSTIDY),$(call CssTidy,$(1)$(HTDOCS)/),true)
+	$(if $(CONFIG_LUCI_PRECOMPRESS_GZIP),$(call PrecompressGzip,$(1)$(HTDOCS)/),true)
+	$(if $(CONFIG_LUCI_PRECOMPRESS_BROTLI),$(call PrecompressBrotli,$(1)$(HTDOCS)/),true)
  endif
  ifneq ($(wildcard ${CURDIR}/root),)
 	$(INSTALL_DIR) $(1)/
@@ -273,6 +277,30 @@ else
   endef
 endif
 
+ifeq ($(LUCI_PRECOMPRESS_GZIP),1)
+  define PrecompressGzip
+	$(FIND) $(1) -type f -regextype posix-extended -iregex '.*\.(css|html|js|json|svg|xml)'  | while read src; do \
+		gzip --best --no-name "$$$$src"; \
+	done
+  endef
+else
+  define PrecompressGzip
+	$$(call MESSAGE,$$(LUCI_NAME) does not support pre-compression to GZip)
+  endef
+endif
+
+ifeq ($(LUCI_PRECOMPRESS_BROTLI),1)
+  define PrecompressBrotli
+	$(FIND) $(1) -type f -regextype posix-extended -iregex '.*\.(css|html|js|json|svg|xml)'  | while read src; do \
+		brotli --rm "$$$$src"; \
+	done
+  endef
+else
+  define PrecompressBrotli
+	$$(call MESSAGE,$$(LUCI_NAME) does not support pre-compression to Brotli)
+  endef
+endif
+
 define SubstituteVersion
 	$(FIND) $(1) -type f -name '*.htm' | while read src; do \
 		$(SED) 's/<%# *\([^ ]*\)PKG_VERSION *%>/\1$(if $(PKG_VERSION),$(PKG_VERSION),$(PKG_SRC_VERSION))/g' \
@@ -300,6 +328,14 @@ ifeq ($(PKG_NAME),luci-base)
    config LUCI_CSSTIDY
 	bool "Minify CSS files"
 	default y
+
+   config LUCI_PRECOMPRESS_GZIP
+	bool "Pre-compress to GZip"
+	default n
+
+   config LUCI_PRECOMPRESS_BROTLI
+	bool "Pre-compress to Brotli"
+	default n
 
    menu "Translations"$(foreach lang,$(LUCI_LANGUAGES),$(if $(LUCI_LANG.$(lang)),
 
