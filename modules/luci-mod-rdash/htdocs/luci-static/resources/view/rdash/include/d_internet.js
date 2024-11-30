@@ -5,12 +5,12 @@
 'require network';
 
 // Declare system and board RPC calls
-var callSystemBoard = rpc.declare({
+const callSystemBoard = rpc.declare({
 	object: 'system',
 	method: 'board'
 });
 
-var callSystemInfo = rpc.declare({
+const callSystemInfo = rpc.declare({
 	object: 'system',
 	method: 'info'
 });
@@ -25,20 +25,20 @@ return baseclass.extend({
 
 	// Function to update WAN data for IPv4
 	renderUpdateWanData: function(data) {
-		var min_metric = 2000000000;
-		var min_metric_i = 0;
+		let min_metric = 2000000000;
+		let min_metric_i = 0;
 
-		for (var i = 0; i < data.length; i++) {
-			var metric = data[i].getMetric();
+		for (let i = 0; i < data.length; i++) {
+			let metric = data[i].getMetric();
 			if (metric < min_metric) {
 				min_metric = metric;
 				min_metric_i = i;
 			}
 		}
 
-		var ifc = data[min_metric_i];
+		let ifc = data[min_metric_i];
 		if (ifc) {
-			var uptime = ifc.getUptime();
+			let uptime = ifc.getUptime();
 			this.params.internet.v4.uptime.value = (uptime > 0) ? '%t'.format(uptime) : '-';
 			this.params.internet.v4.protocol.value = ifc.getI18n() || _('Not connected');
 			this.params.internet.v4.gatewayv4.value = ifc.getGatewayAddr() || '0.0.0.0';
@@ -72,7 +72,7 @@ return baseclass.extend({
 		this.renderUpdateWanData(data);  // IPv4 Only
 
 		// Create container for displaying Internet status
-		var container = E('div', { 'class': 'internet-status creative-design' });
+		let container = E('div', { 'class': 'internet-status creative-design' });
 
 		// Render IPv4 section with icons and styled labels
 		container.appendChild(E('div', { 'class': 'internet-card ipv4-card' }, [

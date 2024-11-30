@@ -12,23 +12,23 @@ document.querySelector('head').appendChild(E('link', {
 }));
 
 // RPC call to get system board info (for model name)
-var callSystemBoard = rpc.declare({
+const callSystemBoard = rpc.declare({
 	object: 'system',
 	method: 'board'
 });
 
 // Set a default value for device model
-var deviceModelName = 'Router';
+let deviceModelName = 'Router';
 
 // Track the active polling interval so we can clear it when switching icons
-var activeInterval = null;
+let activeInterval = null;
 
 // Function to create an icon with label and optional badge
 function createIcon(src, title, onClick, clickedSrc, label, showBadge) {
-	var iconDiv = E('div', { 'class': 'icon-container', 'title': title, 'style': 'position: relative;' });
+	let iconDiv = E('div', { 'class': 'icon-container', 'title': title, 'style': 'position: relative;' });
 
 	// Create the image for the icon
-	var iconImg = E('img', {
+	let iconImg = E('img', {
 		'src': L.resource('view/rdash/icons/' + src),
 		'class': 'icon',
 		'data-inactive': src,
@@ -37,11 +37,11 @@ function createIcon(src, title, onClick, clickedSrc, label, showBadge) {
 	iconDiv.appendChild(iconImg);
 
 	// Create the label for the icon
-	var iconLabel = E('div', { 'class': 'icon-label' }, [label]);
+	let iconLabel = E('div', { 'class': 'icon-label' }, [label]);
 	iconDiv.appendChild(iconLabel);
 
 	// Optionally add a badge
-	var badge;
+	let badge;
 	if (showBadge) {
 		badge = E('span', {
 			'class': 'notification-badge',
@@ -63,18 +63,18 @@ function createIcon(src, title, onClick, clickedSrc, label, showBadge) {
 
 // Function to reset icons and labels
 function resetIcons() {
-	var allIcons = document.querySelectorAll('.icon-container img');
+	let allIcons = document.querySelectorAll('.icon-container img');
 	allIcons.forEach(function (icon) {
 		icon.src = L.resource('view/rdash/icons/' + icon.getAttribute('data-inactive'));
 	});
 
-	var allLabels = document.querySelectorAll('.icon-label');
+	let allLabels = document.querySelectorAll('.icon-label');
 	allLabels.forEach(function (label) {
 		label.classList.remove('active');
 	});
 
 	// Ensure the DHCP badge is visible
-	var dhcpBadge = document.querySelector('.dhcp-badge');
+	let dhcpBadge = document.querySelector('.dhcp-badge');
 	if (dhcpBadge) {
 		dhcpBadge.style.display = 'block';
 	}
@@ -89,8 +89,8 @@ function resetIcons() {
 // Main view rendering
 return view.extend({
 	render: function () {
-		var container = E('div', { 'class': 'dashboard-container' });
-		var detailContainer = E('div', { 'id': 'detail-container', 'class': 'detail-container' });
+		let container = E('div', { 'class': 'dashboard-container' });
+		let detailContainer = E('div', { 'id': 'detail-container', 'class': 'detail-container' });
 
 		// Fetch device model name first
 		return callSystemBoard().then(function(boardInfo) {
@@ -167,8 +167,8 @@ function createSeparator() {
 function updateDhcpBadge(badge) {
 	L.require('view.rdash.include.d_dhcp').then(function (dhcp) {
 		dhcp.load().then(function (data) {
-			var leases = data[0].dhcp_leases || [];
-			var connectedClients = leases.length;
+			let leases = data[0].dhcp_leases || [];
+			let connectedClients = leases.length;
 			if (badge) {
 				badge.textContent = connectedClients;
 				badge.style.display = 'block';
@@ -179,9 +179,9 @@ function updateDhcpBadge(badge) {
 
 function updateInternetBadge(badge) {
 	network.getWANNetworks().then(function (data) {
-		var connected = data[0] && data[0].isUp();
+		let connected = data[0] && data[0].isUp();
 		if (badge) {
-			var badgeIcon = connected ? 'yes.svg' : 'no.svg';
+			let badgeIcon = connected ? 'yes.svg' : 'no.svg';
 			badge.style.backgroundImage = `url(${L.resource('view/rdash/icons/' + badgeIcon)})`;
 			badge.style.backgroundSize = 'cover';
 			badge.textContent = '';
@@ -191,13 +191,13 @@ function updateInternetBadge(badge) {
 }
 
 function startPolling(includes, containers) {
-	var step = function () {
+	let step = function () {
 		return network.flushCache().then(function () {
 			return invokeIncludesLoad(includes);
 		}).then(function (results) {
-			for (var i = 0; i < includes.length; i++) {
+			for (let i = 0; i < includes.length; i++) {
 				if (includes[i].failed) continue;
-				var content = includes[i].render ? includes[i].render(results[i]) : includes[i].content;
+				let content = includes[i].render ? includes[i].render(results[i]) : includes[i].content;
 				if (content) {
 					containers[i].parentNode.style.display = '';
 					containers[i].parentNode.classList.add('fade-in');

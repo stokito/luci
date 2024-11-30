@@ -4,30 +4,30 @@
 'require fs';  // Required for CPU load fetching
 
 // System Info
-var callSystemBoard = rpc.declare({
+const callSystemBoard = rpc.declare({
 	object: 'system',
 	method: 'board'
 });
 
-var callSystemInfo = rpc.declare({
+const callSystemInfo = rpc.declare({
 	object: 'system',
 	method: 'info'
 });
 
 // Memory Info
-var callMemoryInfo = rpc.declare({
+const callMemoryInfo = rpc.declare({
 	object: 'system',
 	method: 'info'
 });
 
 // Storage Info
-var callMountPoints = rpc.declare({
+const callMountPoints = rpc.declare({
 	object: 'luci',
 	method: 'getMountPoints',
 	expect: { result: [] }
 });
 
-var MountSkipList = [
+const MountSkipList = [
 	"/rom",
 	"/tmp",
 	"/dev",
@@ -36,7 +36,7 @@ var MountSkipList = [
 ];
 
 function progressbar(value, max, byte) {
-	var vn = parseInt(value) || 0,
+	let vn = parseInt(value) || 0,
 		mn = parseInt(max) || 100,
 		fv = byte ? String.format('%1024.2mB', value) : value,
 		fm = byte ? String.format('%1024.2mB', max) : max,
@@ -57,7 +57,7 @@ function createInfoCard(title, value) {
 }
 
 // CPU usage integration
-var cpuStatArray = null;  // To store previous CPU stats
+let cpuStatArray = null;  // To store previous CPU stats
 
 function loadCpuData() {
 	return L.resolveDefault(fs.read('/proc/stat'), null);
@@ -128,76 +128,76 @@ return baseclass.extend({
 	},
 
 	render: function(data) {
-		var boardinfo = data[0],
+		let boardinfo = data[0],
 			systeminfo = data[1],
 			memoryinfo = data[2],
 			mounts = data[3],
 			cpuData = data[4];  // CPU data
 
 		// ** System Information Section **
-		var systemFields = [
+		let systemFields = [
 			_('Device Name'), boardinfo.hostname,
 			_('Uptime'), systeminfo.uptime ? '%t'.format(systeminfo.uptime) : '?',
 			_('Kernel Version'), boardinfo.kernel,
 			_('Firmware Version'), (L.isObject(boardinfo.release) ? boardinfo.release.description : '')
 		];
 
-		var systemInfoCards = E('div', { 'class': 'system-info-cards' });
-		for (var i = 0; i < systemFields.length; i += 2) {
-			var card = createInfoCard(systemFields[i], systemFields[i + 1]);
+		let systemInfoCards = E('div', { 'class': 'system-info-cards' });
+		for (let i = 0; i < systemFields.length; i += 2) {
+			let card = createInfoCard(systemFields[i], systemFields[i + 1]);
 			systemInfoCards.appendChild(card);
 		}
 
 		// ** Memory Information Section with Progress Bar **
-		var mem = L.isObject(memoryinfo.memory) ? memoryinfo.memory : {};
-		var totalMemory = mem.total || 0;
-		var usedMemory = (mem.total && mem.free) ? (mem.total - mem.free) : 0;
-		var availableMemory = mem.free || 0;
-		var cachedMemory = mem.cached || 0; // Added cached memory calculation
+		let mem = L.isObject(memoryinfo.memory) ? memoryinfo.memory : {};
+		let totalMemory = mem.total || 0;
+		let usedMemory = (mem.total && mem.free) ? (mem.total - mem.free) : 0;
+		let availableMemory = mem.free || 0;
+		let cachedMemory = mem.cached || 0; // Added cached memory calculation
 
-		var memoryProgress = progressbar(usedMemory, totalMemory, true);
+		let memoryProgress = progressbar(usedMemory, totalMemory, true);
 
 		// Memory information details
-		var memoryDetails = E('div', { 'class': 'memory-info-details' }, [
+		let memoryDetails = E('div', { 'class': 'memory-info-details' }, [
 			createInfoCard(_('Total Memory'), String.format('%1024.2mB', totalMemory)),
 			createInfoCard(_('Used Memory'), String.format('%1024.2mB', usedMemory)),
 			createInfoCard(_('Cached Memory'), String.format('%1024.2mB', cachedMemory)) // Added cached memory card
 		]);
 
 		// ** Storage Information Section with Progress Bar **
-		var root = L.isObject(systeminfo.root) ? systeminfo.root : {};
-		var tmp = L.isObject(systeminfo.tmp) ? systeminfo.tmp : {}; // Get temp storage info
+		let root = L.isObject(systeminfo.root) ? systeminfo.root : {};
+		let tmp = L.isObject(systeminfo.tmp) ? systeminfo.tmp : {}; // Get temp storage info
 
-		var totalStorage = root.total * 1024 || 0;
-		var usedStorage = root.used * 1024 || 0;
-		var freeStorage = totalStorage - usedStorage;
+		let totalStorage = root.total * 1024 || 0;
+		let usedStorage = root.used * 1024 || 0;
+		let freeStorage = totalStorage - usedStorage;
 
-		var totalTempStorage = tmp.total * 1024 || 0; // Total temp space
-		var usedTempStorage = tmp.used * 1024 || 0;   // Used temp space
-		var freeTempStorage = totalTempStorage - usedTempStorage; // Free temp space
+		let totalTempStorage = tmp.total * 1024 || 0; // Total temp space
+		let usedTempStorage = tmp.used * 1024 || 0;   // Used temp space
+		let freeTempStorage = totalTempStorage - usedTempStorage; // Free temp space
 
-		var storageProgress = progressbar(usedStorage, totalStorage, true);
-		var tempStorageProgress = progressbar(usedTempStorage, totalTempStorage, true); // Temp storage progress bar
+		let storageProgress = progressbar(usedStorage, totalStorage, true);
+		let tempStorageProgress = progressbar(usedTempStorage, totalTempStorage, true); // Temp storage progress bar
 
 		// Storage information details
-		var storageDetails = E('div', { 'class': 'storage-info-details' }, [
+		let storageDetails = E('div', { 'class': 'storage-info-details' }, [
 			createInfoCard(_('Total Storage'), String.format('%1024.2mB', totalStorage)),
 			createInfoCard(_('Used Storage'), String.format('%1024.2mB', usedStorage)),
 			createInfoCard(_('Free Storage'), String.format('%1024.2mB', freeStorage)),
 		]);
 		
 		// Temp storage information details
-		var tempStorageDetails = E('div', { 'class': 'storage-info-details' }, [
+		let tempStorageDetails = E('div', { 'class': 'storage-info-details' }, [
 			createInfoCard(_('Total Temp Space'), String.format('%1024.2mB', totalTempStorage)), // Total Temp Space card
 			createInfoCard(_('Used Temp Space'), String.format('%1024.2mB', usedTempStorage)), // Used Temp Space card
 			createInfoCard(_('Free Temp Space'), String.format('%1024.2mB', freeTempStorage))  // Free Temp Space card
 		]);
 
 		// CPU Usage Section
-		var cpuUsageTable = renderCpuUsage(cpuData);  // Render CPU usage with creative progress
+		let cpuUsageTable = renderCpuUsage(cpuData);  // Render CPU usage with creative progress
 
 		// Combine all sections
-		var container = E('div', {}, [
+		let container = E('div', {}, [
 			E('h2', { 'class': 'h2-System-Information' }, _('System Information')),
 			systemInfoCards,
 			E('h2', { 'class': 'h2-Information' }, _('CPU Usage')),  // CPU usage heading
