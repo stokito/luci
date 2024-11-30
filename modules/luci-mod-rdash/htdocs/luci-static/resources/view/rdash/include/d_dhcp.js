@@ -41,10 +41,10 @@ return baseclass.extend({
 
 	renderLeases: function(data) {
 		// Filter to show only IPv4 leases
-		let leases = Array.isArray(data[0].dhcp_leases) ? data[0].dhcp_leases : [],
-		    machints = data[1].getMACHints(false),
-		    hosts = uci.sections('dhcp', 'host'),
-		    isReadonlyView = !L.hasViewPermission();
+		let leases = Array.isArray(data[0].dhcp_leases) ? data[0].dhcp_leases : [];
+		let machints = data[1].getMACHints(false);
+		let hosts = uci.sections('dhcp', 'host');
+		let isReadonlyView = !L.hasViewPermission();
 
 		// Store MAC addresses for static leases
 		for (let i = 0; i < hosts.length; i++) {
@@ -90,8 +90,8 @@ return baseclass.extend({
 			else
 				exp = '%t'.format(lease.expires);
 
-			let hint = lease.macaddr ? machints.filter(function(h) { return h[0] == lease.macaddr })[0] : null,
-			    host = null;
+			let hint = lease.macaddr ? machints.filter(h => h[0] == lease.macaddr)[0] : null;
+			let host = null;
 
 			if (hint && lease.hostname && lease.hostname != hint[1])
 				host = '%s (%s)'.format(lease.hostname, hint[1]);

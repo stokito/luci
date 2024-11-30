@@ -36,11 +36,11 @@ const MountSkipList = [
 ];
 
 function progressbar(value, max, byte) {
-	let vn = parseInt(value) || 0,
-		mn = parseInt(max) || 100,
-		fv = byte ? '%1024.2mB'.format(value) : value,
-		fm = byte ? '%1024.2mB'.format(max) : max,
-		pc = Math.floor((100 / mn) * vn);
+	let vn = parseInt(value) || 0;
+	let mn = parseInt(max) || 100;
+	let fv = byte ? '%1024.2mB'.format(value) : value;
+	let fm = byte ? '%1024.2mB'.format(max) : max;
+	let pc = Math.floor((100 / mn) * vn);
 
 	return E('div', {
 		'class': 'cbi-progressbar-infolink',
@@ -128,11 +128,11 @@ return baseclass.extend({
 	},
 
 	render: function(data) {
-		let boardinfo = data[0],
-			systeminfo = data[1],
-			memoryinfo = data[2],
-			mounts = data[3],
-			cpuData = data[4];  // CPU data
+		let boardinfo = data[0];
+		let systeminfo = data[1];
+		let memoryinfo = data[2];
+		let mounts = data[3];
+		let cpuData = data[4];
 
 		// ** System Information Section **
 		let systemFields = [
