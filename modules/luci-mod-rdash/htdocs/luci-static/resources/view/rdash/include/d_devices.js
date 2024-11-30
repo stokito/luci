@@ -38,8 +38,8 @@ const MountSkipList = [
 function progressbar(value, max, byte) {
 	let vn = parseInt(value) || 0,
 		mn = parseInt(max) || 100,
-		fv = byte ? String.format('%1024.2mB', value) : value,
-		fm = byte ? String.format('%1024.2mB', max) : max,
+		fv = byte ? '%1024.2mB'.format(value) : value,
+		fm = byte ? '%1024.2mB'.format(max) : max,
 		pc = Math.floor((100 / mn) * vn);
 
 	return E('div', {
@@ -159,9 +159,9 @@ return baseclass.extend({
 
 		// Memory information details
 		let memoryDetails = E('div', { 'class': 'memory-info-details' }, [
-			createInfoCard(_('Total Memory'), String.format('%1024.2mB', totalMemory)),
-			createInfoCard(_('Used Memory'), String.format('%1024.2mB', usedMemory)),
-			createInfoCard(_('Cached Memory'), String.format('%1024.2mB', cachedMemory)) // Added cached memory card
+			createInfoCard(_('Total Memory'), '%1024.2mB'.format(totalMemory)),
+			createInfoCard(_('Used Memory'), '%1024.2mB'.format(usedMemory)),
+			createInfoCard(_('Cached Memory'), '%1024.2mB'.format(cachedMemory)) // Added cached memory card
 		]);
 
 		// ** Storage Information Section with Progress Bar **
@@ -181,16 +181,16 @@ return baseclass.extend({
 
 		// Storage information details
 		let storageDetails = E('div', { 'class': 'storage-info-details' }, [
-			createInfoCard(_('Total Storage'), String.format('%1024.2mB', totalStorage)),
-			createInfoCard(_('Used Storage'), String.format('%1024.2mB', usedStorage)),
-			createInfoCard(_('Free Storage'), String.format('%1024.2mB', freeStorage)),
+			createInfoCard(_('Total Storage'), '%1024.2mB'.format(totalStorage)),
+			createInfoCard(_('Used Storage'), '%1024.2mB'.format(usedStorage)),
+			createInfoCard(_('Free Storage'), '%1024.2mB'.format(freeStorage)),
 		]);
 		
 		// Temp storage information details
 		let tempStorageDetails = E('div', { 'class': 'storage-info-details' }, [
-			createInfoCard(_('Total Temp Space'), String.format('%1024.2mB', totalTempStorage)), // Total Temp Space card
-			createInfoCard(_('Used Temp Space'), String.format('%1024.2mB', usedTempStorage)), // Used Temp Space card
-			createInfoCard(_('Free Temp Space'), String.format('%1024.2mB', freeTempStorage))  // Free Temp Space card
+			createInfoCard(_('Total Temp Space'), '%1024.2mB'.format(totalTempStorage)), // Total Temp Space card
+			createInfoCard(_('Used Temp Space'), '%1024.2mB'.format(usedTempStorage)), // Used Temp Space card
+			createInfoCard(_('Free Temp Space'), '%1024.2mB'.format(freeTempStorage))  // Free Temp Space card
 		]);
 
 		// CPU Usage Section
