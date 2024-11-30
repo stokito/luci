@@ -4,17 +4,6 @@
 'require rpc';
 'require network';
 
-// Declare system and board RPC calls
-const callSystemBoard = rpc.declare({
-	object: 'system',
-	method: 'board'
-});
-
-const callSystemInfo = rpc.declare({
-	object: 'system',
-	method: 'info'
-});
-
 return baseclass.extend({
 	params: [],
 
