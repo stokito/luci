@@ -92,11 +92,11 @@ var RPC = {
 		}.bind(this);
 	},
 	emit: function (event, data) {
-		this.listeners.forEach(function (listener) {
+		for (let listener of this.listeners) {
 			if (listener.event === event) {
 				listener.callback(data);
 			}
-		});
+		}
 	},
 	getInitList: function (name) {
 		getInitList(name).then(
@@ -180,18 +180,14 @@ var status = baseclass.extend({
 					text = _("Version %s - Running.").format(reply.status.version);
 					if (reply.status.force_dns_active) {
 						text += "<br />" + _("Force DNS ports:");
-						reply.status.force_dns_ports.forEach((element) => {
-							text += " " + element;
-						});
+						text += reply.status.force_dns_ports.join(' ')
 						text += ".";
 					}
 				} else {
 					if (reply.status.enabled) {
 						text = _("Version %s - Stopped.").format(reply.status.version);
 					} else {
-						text = _("Version %s - Stopped (Disabled).").format(
-							reply.status.version
-						);
+						text = _("Version %s - Stopped (Disabled).").format(reply.status.version);
 					}
 				}
 			} else {
@@ -235,29 +231,35 @@ var status = baseclass.extend({
 					resolver = resolver || "Unknown";
 					address = address || "127.0.0.1";
 					port = port || "Unknown";
-					reply.providers.forEach((prov) => {
+					for (let prov of reply.providers) {
 						let regexp = pkg.templateToRegexp(prov.template);
-						if (!found && regexp.test(resolver)) {
-							found = true;
-							name = _(prov.title);
-							let match = resolver.match(regexp);
-							if (match[1] != null) {
-								if (
-									prov.params &&
-									prov.params.option &&
-									prov.params.option.options
-								) {
-									prov.params.option.options.forEach((opt) => {
-										if (opt.value === match[1]) option = _(opt.description);
-									});
-									name += " (" + option + ")";
-								} else {
-									if (match[1] !== "") name += " (" + match[1] + ")";
+						if (!(!found && regexp.test(resolver))) {
+							continue;
+						}
+						found = true;
+						name = _(prov.title);
+						let match = resolver.match(regexp);
+						if (match[1] != null) {
+							if (
+								prov.params &&
+								prov.params.option &&
+								prov.params.option.options
+							) {
+								for (let opt of prov.params.option.options) {
+									if (opt.value === match[1]) {
+										option = _(opt.description);
+										break;
+									}
+								}
+								name += ' (' + option + ')';
+							} else {
+								if (match[1] !== '') {
+									name += ' (' + match[1] + ')';
 								}
 							}
 						}
-					});
-					if (address === "127.0.0.1")
+					}
+					if (address === "127.0.0.1") {
 						text += _("%s%s%s proxy on port %s.%s").format(
 							"<strong>",
 							name,
@@ -265,7 +267,7 @@ var status = baseclass.extend({
 							port,
 							"<br />"
 						);
-					else
+					} else {
 						text += _("%s%s%s proxy at %s on port %s.%s").format(
 							"<strong>",
 							name,
@@ -274,6 +276,7 @@ var status = baseclass.extend({
 							port,
 							"<br />"
 						);
+					}
 				});
 				var instancesText = E("div", {}, text);
 				var instancesField = E("div", { class: "cbi-value-field" }, [
