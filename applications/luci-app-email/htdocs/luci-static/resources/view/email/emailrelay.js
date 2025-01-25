@@ -5,8 +5,8 @@
 
 return view.extend({
 	render: function () {
-		var docsRefAttrs = 'target="_blank" rel="noreferrer" href="https://emailrelay.sourceforge.net/';
-		var m, s, o;
+		const docsRefAttrs = 'target="_blank" rel="noreferrer" href="https://emailrelay.sourceforge.net/';
+		let m, s, o;
 
 		m = new form.Map('emailrelay', _('Email Server Configuration'),
 			_('E-MailRelay Server Configuration.') + '<br />' +
@@ -316,10 +316,14 @@ return view.extend({
 
 		o = s.taboption('advanced', form.Value, 'address_verifier', _('Address verifier'),
 			_('Runs the specified external program to verify a message recipient\'s email address.') + '<br />' +
+			_('There built-in address verifiers.') + '<br />' +
+			'<code>account:<code> ' + _('Validate recipient addresses against system account name.') + '<br />' +
+			'<code>allow:<code> ' + _('Validate recipient addresses against against auth file.') + '<br />' +
+			'<code>net:<code> ' + _('Validate recipient addresses against separate network server.') + '<br />' +
 			_('See <a %s>Address verification</a>')
 				.format(docsRefAttrs + '#reference_md_Address_verification"')
 		);
-		o.default = "allow:/etc/emailrelay.auth";
+		o.placeholder = "allow:/etc/emailrelay.auth";
 		o.optional = true;
 		o.rmempty = false;
 		o.modalonly = true;
